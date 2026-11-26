@@ -1,0 +1,476 @@
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+public class GameGUI extends JFrame {
+
+    // Polja za unos igraca
+    private JTextField imeTF;
+    private JTextField healthTF;
+    private JTextField xTF;
+    private JTextField yTF;
+
+    // Collider
+    private JRadioButton pravougaonik;
+    private JRadioButton kvadrat;
+    private ButtonGroup grupaCollider;
+
+    // Dugmad
+    private JButton pokreniDugme;
+    private JButton sacuvajDugme;
+
+    // Polje za rezultat
+    private JTextArea rezultat;
+
+    // Paneli
+    private JPanel panelUnos;
+    private JPanel panelDugmad;
+
+
+    public GameGUI() {
+
+        super("Game Setup");
+
+        this.setSize(600, 500);
+        this.setDefaultCloseOperation(EXIT_ON_CLOSE);
+        this.setLocationRelativeTo(null);
+
+        this.setLayout(new BorderLayout());
+
+
+        // =========================
+        // POLJA ZA UNOS
+        // =========================
+
+        imeTF = new JTextField();
+        healthTF = new JTextField();
+        xTF = new JTextField();
+        yTF = new JTextField();
+
+
+        // =========================
+        // PANEL ZA UNOS
+        // =========================
+
+        panelUnos = new JPanel();
+        panelUnos.setLayout(new GridLayout(5, 2));
+
+
+        panelUnos.add(new JLabel("Ime:"));
+        panelUnos.add(imeTF);
+
+
+        panelUnos.add(new JLabel("Health:"));
+        panelUnos.add(healthTF);
+
+
+        panelUnos.add(new JLabel("X pozicija:"));
+        panelUnos.add(xTF);
+
+
+        panelUnos.add(new JLabel("Y pozicija:"));
+        panelUnos.add(yTF);
+
+
+        // =========================
+        // COLLIDER
+        // =========================
+
+        pravougaonik = new JRadioButton("Pravougaonik 40x24");
+        kvadrat = new JRadioButton("Kvadrat 32x32");
+
+        grupaCollider = new ButtonGroup();
+
+        grupaCollider.add(pravougaonik);
+        grupaCollider.add(kvadrat);
+
+        // Pravougaonik je automatski izabran
+        pravougaonik.setSelected(true);
+
+
+        JPanel colliderPanel = new JPanel();
+
+        colliderPanel.add(pravougaonik);
+        colliderPanel.add(kvadrat);
+
+
+        panelUnos.add(new JLabel("Collider:"));
+        panelUnos.add(colliderPanel);
+
+
+        // =========================
+        // DUGMAD
+        // =========================
+
+        pokreniDugme = new JButton("Pokreni igru");
+        sacuvajDugme = new JButton("Sacuvaj");
+
+
+        panelDugmad = new JPanel();
+
+        panelDugmad.add(pokreniDugme);
+        panelDugmad.add(sacuvajDugme);
+
+
+        // =========================
+        // REZULTAT
+        // =========================
+
+        rezultat = new JTextArea();
+
+        rezultat.setEditable(false);
+
+
+        // =========================
+        // DODAVANJE NA FORMU
+        // =========================
+
+        this.add(panelUnos, BorderLayout.NORTH);
+
+        this.add(rezultat, BorderLayout.CENTER);
+
+        this.add(panelDugmad, BorderLayout.SOUTH);
+
+
+        // =========================
+        // OBRADA DUGMADI
+        // =========================
+
+        ObradaDugmadi obrada = new ObradaDugmadi();
+
+        pokreniDugme.addActionListener(obrada);
+
+        sacuvajDugme.addActionListener(obrada);
+    }
+
+
+    // =========================
+    // MAIN
+    // =========================
+
+    public static void main(String[] args) {
+
+        GameGUI forma = new GameGUI();
+
+        forma.setVisible(true);
+    }
+
+
+    // =========================
+    // OBRADA DOGADJAJA
+    // =========================
+
+    public class ObradaDugmadi implements ActionListener {
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+
+
+            // =========================
+            // POKRENI IGRU
+            // =========================
+
+            if (e.getSource() == pokreniDugme) {
+
+                String ime = imeTF.getText();
+
+                int health =
+                        Integer.parseInt(healthTF.getText());
+
+                int x =
+                        Integer.parseInt(xTF.getText());
+
+                int y =
+                        Integer.parseInt(yTF.getText());
+
+
+                // Biramo collider
+
+                Collidable collider;
+
+                if (pravougaonik.isSelected()) {
+
+                    collider =
+                            new RectangleCollider(40, 24);
+
+                }
+
+                else {
+
+                    collider =
+                            new SquareCollider(32);
+
+                }
+
+
+                // Pravimo igraca
+
+                Player igrac =
+                        new Player(
+                                x,
+                                y,
+                                collider,
+                                ime,
+                                health
+                        );
+
+
+                // Pravimo igru
+
+                Game game =
+                        new Game(igrac);
+
+
+                // Ispisujemo podatke
+
+                rezultat.setText(
+
+                        "IGRAC\n" +
+
+                        "Ime: "
+                        + igrac.getDisplayName()
+
+                        + "\nHealth: "
+                        + igrac.getHealth()
+
+                        + "\nX pozicija: "
+                        + igrac.getX()
+
+                        + "\nY pozicija: "
+                        + igrac.getY()
+
+                );
+
+            }
+
+
+            // =========================
+            // SACUVAJ
+            // =========================
+
+            if (e.getSource() == sacuvajDugme) {
+
+                rezultat.setText(
+
+                        rezultat.getText()
+
+                        + "\n\nRezultat je spreman za cuvanje."
+
+                );
+
+            }
+
+        }
+
+    }
+
+}
+
+
+public class Player extends GameObject {
+   private String name;
+   private int health;
+   public Player(int x, int y, Collidable colider, String name, int health) {
+	super(x, y, colider);
+	this.name = name;
+	this.health = health;
+   }
+   public String getName() {
+	return name;
+   }
+   public void setName(String name) {
+	this.name = name;
+   }
+   public int getHealth() {
+	return health;
+   }
+   public void setHealth(int health) {
+	this.health = health;
+   }
+    @Override
+    public String getDisplayName() {
+    	return name;
+    }
+    
+}
+
+public interface Collidable {
+   boolean intersects (GameObject other);
+}
+
+public interface Attacker {
+ int attack();
+}
+
+public abstract class Enemy extends GameObject implements Attacker {
+
+	private String type;
+	private int damage;
+	private int health;
+	public Enemy(int x, int y, Collidable colider, String type, int damage, int health) {
+		super(x, y, colider);
+		this.type = type;
+		this.damage = damage;
+		this.health = health;
+	}
+	public String getType() {
+		return type;
+	}
+	public void setType(String type) {
+		this.type = type;
+	}
+	public int getDamage() {
+		return damage;
+	}
+	public void setDamage(int damage) {
+		this.damage = damage;
+	}
+	public int getHealth() {
+		return health;
+	}
+	public void setHealth(int health) {
+		this.health = health;
+	}
+	
+
+}
+
+public class MeleeEnemy extends Enemy {
+
+	public MeleeEnemy(int x, int y, Collidable colider, String type, int damage, int health) {
+		super(x, y, colider, type, damage, health);
+	}
+
+	@Override
+	public int attack() {
+		return getDamage();
+	}
+
+	@Override
+	public String getDisplayName() {
+		return getType();
+	}
+
+}
+
+public class BossEnemy extends Enemy {
+
+	public BossEnemy(int x, int y, Collidable colider, String type, int damage, int health) {
+		super(x, y, colider, type, damage, health);
+	}
+
+	@Override
+	public int attack() {
+		return getDamage();
+	}
+
+	@Override
+	public String getDisplayName() {
+		return getType();
+	}
+
+}
+
+public class RectangleColider implements Collidable {
+  private int width;
+  private int height;
+  public RectangleColider(int width, int height) {
+	if (width <= 0 || height <= 0) {
+		throw new IllegalArgumentException("Sirina i visina moraju biti vece od 0.");
+	}
+	this.width = width;
+	this.height = height;
+  }
+  @Override
+  public boolean intersects(GameObject other) {
+	  return false;
+  }
+  public int getWidth() {
+	return width;
+  }
+  public void setWidth(int width) {
+	this.width = width;
+  }
+  public int getHeight() {
+	return height;
+  }
+  public void setHeight(int height) {
+	this.height = height;
+  }
+  
+}
+import java.util.ArrayList;
+
+public class Game {
+   private Player igrac;
+   private ArrayList<Enemy> enemies;
+   public Game(Player igrac) {
+	super();
+	this.igrac = igrac;
+	this.enemies = new ArrayList<>();
+   }
+   public void addEnemy(Enemy enemy) {
+	   enemies.add(enemy);
+   }
+   public void decreaseHealth(int damage) {
+	    int noviHealth = igrac.getHealth() - damage;
+
+	    if (noviHealth < 0) {
+	        noviHealth = 0;
+	    }
+
+	    igrac.setHealth(noviHealth);
+	}
+   public Enemy findByType(String type) {
+	    for (Enemy e : enemies) {
+	        if (e.getType().equalsIgnoreCase(type)) {
+	            return e;
+	        }
+	    }
+
+	    return null;
+	}
+   public boolean checkCollision(Enemy enemy) {
+	    return igrac.intersects(enemy);
+	}
+   public void resolveCollisions() {
+	    for (Enemy e : enemies) {
+	        if (checkCollision(e)) {
+	            decreaseHealth(e.attack());
+	        }
+	    }
+	}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
